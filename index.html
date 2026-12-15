@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10251f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Diário Keto">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Diário Alimentar</title>
+<style>
+:root{--bg:#0c1714;--panel:#14231e;--panel2:#1b3028;--text:#f1f5f2;--muted:#a5b5ac;--green:#73d6a0;--line:#294238;--red:#ff9b91;--yellow:#f4cb75}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#10251f,#0c1714 260px);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom))}
+main{max-width:680px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;padding:22px 2px 16px}.brand{font-weight:800;letter-spacing:.08em;font-size:12px;color:var(--green)}h1{font-size:25px;margin:5px 0 0}.date{color:var(--muted);font-size:13px}.card{background:rgba(20,35,30,.96);border:1px solid var(--line);border-radius:20px;padding:17px;margin:12px 0;box-shadow:0 8px 24px #0002}.hero{background:linear-gradient(135deg,#1b3b2d,#14251f)}.row{display:flex;justify-content:space-between;align-items:center;gap:12px}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}.big{font-size:36px;font-weight:800;letter-spacing:-1px}.bar{height:9px;background:#31443b;border-radius:20px;overflow:hidden;margin:12px 0 8px}.bar span{display:block;height:100%;background:var(--green);width:0%;border-radius:20px;transition:width .2s}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat{background:var(--panel2);border-radius:14px;padding:12px}.stat b{display:block;font-size:20px;margin:4px 0}.stat span{font-size:11px;color:var(--muted)}h2{font-size:17px;margin:0 0 13px}.btn{border:0;border-radius:13px;background:var(--green);color:#0b2117;font-weight:800;padding:13px 16px;font-size:15px;cursor:pointer}.btn.secondary{background:#294238;color:var(--text)}.btn.danger{background:#4a2827;color:#ffd6d2}.btn.full{width:100%}.tabs{display:flex;gap:8px;margin:14px 0}.tabs button{flex:1}.meal{padding:12px 0;border-bottom:1px solid var(--line)}.meal:last-child{border:0}.meal strong{font-size:14px}.meal .details{font-size:12px;color:var(--muted);margin-top:4px}.meal .cal{font-weight:700;white-space:nowrap}.empty{color:var(--muted);font-size:14px;padding:8px 0}label{display:block;color:var(--muted);font-size:12px;margin:10px 0 5px}input,select{width:100%;background:#0d1a15;border:1px solid var(--line);border-radius:11px;padding:12px;color:var(--text);font:inherit}input:focus,select:focus{outline:2px solid #73d6a055;border-color:var(--green)}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hidden{display:none!important}.notice{font-size:12px;color:var(--yellow);line-height:1.45}.macroline{display:flex;justify-content:space-between;font-size:13px;margin:8px 0}.footer{text-align:center;color:#82958a;font-size:11px;padding:18px 6px}
+</style>
+</head>
+<body>
+<main>
+<header class="top"><div><div class="brand">RCM · SAÚDE</div><h1>Diário alimentar</h1></div><div class="date" id="today"></div></header>
+<section class="card hero">
+ <div class="row"><span class="small">CONSUMO DE HOJE</span><span class="small">Meta experimental</span></div>
+ <div class="row" style="align-items:baseline;margin-top:5px"><div><span class="big" id="calNow">0</span> <span class="muted">kcal</span></div><div class="muted" style="font-size:13px"><b id="calLeft">2.500</b> restantes</div></div>
+ <div class="bar"><span id="calBar"></span></div>
+ <div class="row small"><span id="calPct">0% da meta</span><span>2.500 kcal</span></div>
+</section>
+<section class="card">
+ <h2>Macros do dia</h2>
+ <div class="stats">
+  <div class="stat"><span>PROTEÍNAS</span><b id="proteinNow">0 g</b><span>Meta 190 g</span></div>
+  <div class="stat"><span>CARB. LÍQUIDOS</span><b id="carbNow">0 g</b><span>Meta 25 g</span></div>
+  <div class="stat"><span>GORDURAS</span><b id="fatNow">0 g</b><span>Meta 182 g</span></div>
+ </div>
+ <p class="notice" id="ketoNotice">Acompanhe os carboidratos líquidos ao longo do dia. Valores dependem da qualidade dos dados informados.</p>
+</section>
+<section class="card">
+ <div class="row"><h2 style="margin:0">Refeições</h2><button class="btn" id="openAdd">+ Adicionar</button></div>
+ <div id="mealList" class="empty">Nenhuma refeição registrada hoje.</div>
+</section>
+<section class="card hidden" id="formCard">
+ <div class="row"><h2 id="formTitle">Nova refeição</h2><button class="btn secondary" id="closeForm">Fechar</button></div>
+ <form id="mealForm">
+  <input type="hidden" id="editId">
+  <label>Refeição</label><select id="mealType"><option>Café da manhã</option><option>Almoço</option><option>Lanche</option><option>Jantar</option><option>Pré/pós-treino</option><option>Ceia</option></select>
+  <label>Alimento / descrição</label><input id="foodName" required placeholder="Ex.: ovos mexidos, queijo, abacate">
+  <div class="grid2"><div><label>Quantidade</label><input id="quantity" placeholder="Ex.: 2 ovos" required></div><div><label>Calorias (kcal)</label><input id="calories" type="number" min="0" step="1" required></div></div>
+  <div class="grid2"><div><label>Proteínas (g)</label><input id="protein" type="number" min="0" step=".1" value="0"></div><div><label>Carboidratos líquidos (g)</label><input id="carbs" type="number" min="0" step=".1" value="0"></div></div>
+  <div class="grid2"><div><label>Gorduras (g)</label><input id="fat" type="number" min="0" step=".1" value="0"></div><div><label>Fibras (g) — opcional</label><input id="fiber" type="number" min="0" step=".1" value="0"></div></div>
+  <p class="small">Informe os valores por porção consumida. Nesta versão, os macros são lançados manualmente; não há reconhecimento automático de alimentos.</p>
+  <button class="btn full" type="submit">Salvar refeição</button>
+ </form>
+</section>
+<section class="card">
+ <h2>Acompanhamento corporal</h2>
+ <div class="grid2"><div><label>Peso de hoje (kg)</label><input id="weight" type="number" step=".1" placeholder="95,7"></div><div><label>Cintura (cm)</label><input id="waist" type="number" step=".1" placeholder="Opcional"></div></div>
+ <button class="btn secondary full" style="margin-top:12px" id="saveBody">Salvar medidas de hoje</button>
+ <div class="small" id="bodyHistory" style="margin-top:12px">Nenhuma medida registrada.</div>
+</section>
+<section class="card">
+ <div class="row"><h2>Resumo do dia</h2><button class="btn secondary" id="export">Exportar CSV</button></div>
+ <div class="macroline"><span class="muted">Calorias</span><b id="sumCal">0 kcal</b></div>
+ <div class="macroline"><span class="muted">Proteínas</span><b id="sumP">0 g</b></div>
+ <div class="macroline"><span class="muted">Carboidratos líquidos</span><b id="sumC">0 g</b></div>
+ <div class="macroline"><span class="muted">Gorduras</span><b id="sumF">0 g</b></div>
+ <p class="notice">A meta de 2.500 kcal e os macros são parâmetros iniciais de acompanhamento, não uma prescrição médica ou nutricional. Reavalie com profissional, especialmente se tiver condições de saúde ou usar medicamentos.</p>
+</section>
+<div class="footer">Seus registros ficam salvos neste dispositivo. Faça exportações periódicas para backup.</div>
+</main>
+<script>
+const GOALS={cal:2500,p:190,c:25,f:182};
+const key='rcm_diario_v1';
+let db=JSON.parse(localStorage.getItem(key)||'{"meals":[],"body":[]}');
+const $=id=>document.getElementById(id);
+const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+const fmt=n=>Number(n||0).toLocaleString('pt-BR',{maximumFractionDigits:1});
+const save=()=>localStorage.setItem(key,JSON.stringify(db));
+function render(){
+ const day=today(), meals=db.meals.filter(m=>m.date===day);
+ const sums=meals.reduce((a,m)=>{['cal','p','c','f','fiber'].forEach(k=>a[k]+=Number(m[k]||0));return a},{cal:0,p:0,c:0,f:0,fiber:0});
+ $('today').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short'});
+ $('calNow').textContent=fmt(sums.cal);$('calLeft').textContent=fmt(Math.max(0,GOALS.cal-sums.cal));
+ $('calBar').style.width=Math.min(100,sums.cal/GOALS.cal*100)+'%';$('calPct').textContent=Math.round(sums.cal/GOALS.cal*100)+'% da meta';
+ $('proteinNow').textContent=fmt(sums.p)+' g';$('carbNow').textContent=fmt(sums.c)+' g';$('fatNow').textContent=fmt(sums.f)+' g';
+ $('ketoNotice').textContent=sums.c>GOALS.c?'Você ultrapassou a referência diária de carboidratos líquidos. Isso não determina, por si só, se há ou não cetose.':fmt(GOALS.c-sums.c)+' g disponíveis até a referência diária de carboidratos líquidos.';
+ $('sumCal').textContent=fmt(sums.cal)+' kcal';$('sumP').textContent=fmt(sums.p)+' g';$('sumC').textContent=fmt(sums.c)+' g';$('sumF').textContent=fmt(sums.f)+' g';
+ $('mealList').innerHTML=meals.length?meals.map(m=>`<div class="meal"><div class="row"><div><strong>${esc(m.type)} · ${esc(m.name)}</strong><div class="details">${esc(m.qty)} · P ${fmt(m.p)} g · C líq. ${fmt(m.c)} g · G ${fmt(m.f)} g</div></div><div style="text-align:right"><div class="cal">${fmt(m.cal)} kcal</div><div style="margin-top:7px"><button class="btn secondary" data-edit="${m.id}" style="padding:6px 9px;font-size:11px">Editar</button> <button class="btn danger" data-del="${m.id}" style="padding:6px 9px;font-size:11px">×</button></div></div></div></div>`).join(''):'<div class="empty">Nenhuma refeição registrada hoje.</div>';
+ $('bodyHistory').textContent=db.body.length?db.body.slice(-5).reverse().map(b=>`${new Date(b.date+'T12:00:00').toLocaleDateString('pt-BR')}: ${b.weight?b.weight+' kg':''}${b.waist?' · cintura '+b.waist+' cm':''}`).join(' | '):'Nenhuma medida registrada.';
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function openForm(m){$('formCard').classList.remove('hidden');$('formTitle').textContent=m?'Editar refeição':'Nova refeição';$('editId').value=m?.id||'';$('mealType').value=m?.type||'Café da manhã';$('foodName').value=m?.name||'';$('quantity').value=m?.qty||'';$('calories').value=m?.cal??'';$('protein').value=m?.p??0;$('carbs').value=m?.c??0;$('fat').value=m?.f??0;$('fiber').value=m?.fiber??0;$('formCard').scrollIntoView({behavior:'smooth',block:'start'})}
+$('openAdd').onclick=()=>openForm();$('closeForm').onclick=()=>$('formCard').classList.add('hidden');
+$('mealForm').onsubmit=e=>{e.preventDefault();const id=$('editId').value||String(Date.now());const m={id,date:today(),type:$('mealType').value,name:$('foodName').value.trim(),qty:$('quantity').value.trim(),cal:+$('calories').value,p:+$('protein').value,c:+$('carbs').value,f:+$('fat').value,fiber:+$('fiber').value};const i=db.meals.findIndex(x=>x.id===id);if(i>=0)db.meals[i]=m;else db.meals.push(m);save();$('formCard').classList.add('hidden');render()};
+$('mealList').onclick=e=>{const ed=e.target.dataset.edit,del=e.target.dataset.del;if(ed){const m=db.meals.find(x=>x.id===ed);if(m)openForm(m)}if(del&&confirm('Excluir esta refeição?')){db.meals=db.meals.filter(x=>x.id!==del);save();render()}};
+$('saveBody').onclick=()=>{const w=$('weight').value,wa=$('waist').value;if(!w&&!wa){alert('Informe pelo menos peso ou cintura.');return}db.body=db.body.filter(x=>x.date!==today());db.body.push({date:today(),weight:w?+w:null,waist:wa?+wa:null});save();render();alert('Medidas salvas neste dispositivo.')};
+$('export').onclick=()=>{const rows=[['data','refeicao','alimento','quantidade','kcal','proteina_g','carboidratos_liquidos_g','gordura_g','fibras_g'],...db.meals.map(m=>[m.date,m.type,m.name,m.qty,m.cal,m.p,m.c,m.f,m.fiber])];const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='diario-alimentar.csv';a.click();URL.revokeObjectURL(a.href)};
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
